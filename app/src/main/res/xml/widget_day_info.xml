@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  updatePeriodMillis de 30 minutos e o minimo que o sistema honra. Entre um ciclo e outro
+  o widget so muda quando um copo e gravado pelo tile, pelo botao do Hoje, pela
+  notificacao ou pelo proprio widget.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_description"
+    android:initialLayout="@layout/widget_day"
+    android:minHeight="40dp"
+    android:minWidth="110dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

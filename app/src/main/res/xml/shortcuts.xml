@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Atalho de long press no icone do app. Aponta para a MainActivity com a extra de
+  destino em vez de uma activity propria: duas portas para a mesma tela virariam duas
+  pilhas de navegacao para manter.
+
+  O destino viaja de dois jeitos de proposito. A action propria e o caminho que vale,
+  porque o launcher da MIUI tem historico de descartar a extra de atalho estatico, e
+  quando ela some o atalho abre a tela Hoje em silencio, sem erro nenhum para
+  diagnosticar. A extra fica como queda para launcher que ignore a action.
+
+  Os literais daqui casam com MainActivity.ACTION_VOICE_CAPTURE, EXTRA_DESTINATION e
+  DESTINATION_VOICE. Recurso de atalho nao referencia constante de codigo, entao os
+  dois lados precisam ser mudados juntos.
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="voice_capture"
+        android:enabled="true"
+        android:icon="@drawable/ic_voice_tile"
+        android:shortcutShortLabel="@string/shortcut_voice_short_label"
+        android:shortcutLongLabel="@string/shortcut_voice_long_label">
+        <intent
+            android:action="com.saker.bresys.action.VOICE_CAPTURE"
+            android:targetPackage="com.bresys.portfolio"
+            android:targetClass="com.saker.bresys.MainActivity">
+            <extra
+                android:name="com.saker.bresys.extra.DESTINATION"
+                android:value="voice" />
+        </intent>
+    </shortcut>
+</shortcuts>

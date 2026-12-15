@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Vibra sem som, e a vibracao e o unico aviso do lembrete. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Obrigatoria em runtime no Android 13. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Reiniciar o aparelho apaga os alarmes registrados. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Pedida em runtime no primeiro toque do microfone, nunca no onboarding. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!--
+      A fila de sincronizacao sobe por HTTP. Nao e pedida em runtime, e sem ela o
+      SyncWorker falharia com SecurityException mesmo com a constraint de rede atendida.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Servico de foco em primeiro plano; o tipo specialUse pede a permissao propria (API 34). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!--
+      Desde a API 30 um app so ve os servicos que declara aqui, e sem este bloco o
+      isRecognitionAvailable responde falso mesmo com o app do Google instalado.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
+
+    <application
+        android:name=".BreSysApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:windowSoftInputMode="adjustResize"
+        android:theme="@style/Theme.BreSys">
+        <!--
+          singleTop porque o tile e o atalho reentram na tela ja aberta: sem isso cada
+          toque criaria uma segunda MainActivity e o botao voltar passaria por ela.
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:launchMode="singleTop"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!--
+              Porta do atalho de voz. Existe porque action sobrevive ao parse de
+              qualquer launcher, e extra de atalho estatico nao: sem ela, o launcher
+              da MIUI pode abrir o app na tela Hoje sem avisar que descartou o
+              destino. Nao carrega dado nenhum, so pede a tela de captura.
+            -->
+            <intent-filter>
+                <action android:name="com.saker.bresys.action.VOICE_CAPTURE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!--
+          Tile de Configuracoes Rapidas. Exportado e com a permissao de bind porque
+          quem instancia o servico e a interface do sistema, nao o app.
+        -->
+        <service
+            android:name=".core.notify.VoiceTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_voice_tile"
+            android:label="@string/tile_voice_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Tile que registra um copo de agua em um toque. Mesmo desenho do tile de voz. -->
+        <service
+            android:name=".core.notify.CupTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_cup_tile"
+            android:label="@string/tile_cup_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!--
+          Widget do dia. Nao exportado: o APPWIDGET_UPDATE vem do sistema, que alcanca
+          componente nao exportado, e o botao de copo usa PendingIntent explicito.
+        -->
+        <receiver
+            android:name=".core.notify.DayWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_day_info" />
+        </receiver>
+
+        <!-- Disparo do lembrete. Nao exportado: so o AlarmManager do proprio app chama. -->
+        <receiver
+            android:name=".core.notify.ReminderAlarmReceiver"
+            android:exported="false" />
+        <!-- Botao Registrar da notificacao. -->
+        <receiver
+            android:name=".core.notify.ReminderActionReceiver"
+            android:exported="false" />
+        <!--
+          Cronometro de foco. Nenhum tipo nomeado serve a ele, e shortService morre em cerca de 3
+          minutos, entao specialUse. A instalacao e direta, a propriedade nao passa por loja mas e
+          obrigatoria.
+        -->
+        <service
+            android:name=".core.focus.FocusService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Cronômetro de foco com contagem regressiva visível, que precisa continuar com o app fechado" />
+        </service>
+        <!-- Rede de seguranca do foco: o AlarmManager do proprio app fecha a sessao se a MIUI matou o servico. -->
+        <receiver
+            android:name=".core.focus.FocusEndReceiver"
+            android:exported="false" />
+        <!-- Exportado porque quem envia BOOT_COMPLETED e o sistema. -->
+        <receiver
+            android:name=".core.notify.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

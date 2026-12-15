@@ -1,0 +1,32 @@
+# Android
+*.apk
+*.aab
+*.keystore
+*.jks
+*.iml
+local.properties
+.gradle/
+.kotlin/
+build/
+captures/
+.cxx/
+.externalNativeBuild
+
+# IDE
+.idea/
+.vscode/
+
+# Segredos
+.env
+.env.local
+*.secret
+supabase/.temp/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Scratch
+scratch/
+tmp/

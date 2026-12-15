@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">BreSys Portfólio</string>
+    <string name="tile_voice_label">Registrar por voz</string>
+    <string name="tile_cup_label">Copo</string>
+    <string name="shortcut_voice_short_label">Falar</string>
+    <string name="shortcut_voice_long_label">Registrar por voz</string>
+    <string name="widget_label">Água do dia</string>
+    <string name="widget_description">Progresso de água de hoje e botão para registrar um copo.</string>
+    <string name="widget_title">Água hoje</string>
+    <string name="widget_no_data">Sem dados</string>
+    <string name="widget_add_cup">+ copo</string>
+    <string name="widget_add_cup_description">Registrar um copo de água</string>
+</resources>
